@@ -24,4 +24,15 @@ class Settings:
     # Queue config
     MAX_QUEUE_SIZE = 100
 
+    # DATABASE CONFIG
+
+    # 🔴 Production (HRMS will provide this later)
+    # DATABASE_URL = "postgresql+psycopg2://<hrms_user>:<password>@<hrms_host>:5432/<hrms_db>"
+
+    # 🟢 Local testing DB (ACTIVE NOW)
+    DATABASE_URL = "postgresql+psycopg2://postgres:postgress@localhost:5432/attendance_test_db"
+
+    # Optional fallback (if Postgres not available)
+    # DATABASE_URL = "sqlite:///./test.db"
+
 settings = Settings()

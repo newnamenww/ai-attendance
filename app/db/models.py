@@ -42,14 +42,14 @@ class Attendance(Base):
 
 class SystemLog(Base):
     __tablename__ = "system_logs"
-    id = Column(Integer, primary_key=True)
+
+    id = Column(Integer, primary_key=True, index=True)
     level = Column(String)
     event = Column(String)
     message = Column(String)
     camera_id = Column(String, nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-
+    created_at = Column(DateTime)
 # Indexes
 Index("idx_user_id", FaceEmbedding.user_id)
 Index("idx_log_user_id", RecognitionLog.user_id)
