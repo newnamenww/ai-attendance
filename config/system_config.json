@@ -1,0 +1,40 @@
+{
+    "mode": "attendance",
+    "performance": "low",
+    "environment": "local",
+    "logging": true,
+    "resource_monitor": true,
+
+    "cameras": [
+        {
+            "camera_id": "cam_01",
+            "label": "Main Entrance",
+            "source_type": "webcam",
+            "source": 0,
+            "enabled": true,
+            "gateways": [
+                {
+                    "gateway_id": "gate_main",
+                    "mode": "fullframe",
+                    "entry_direction": "left_to_right",
+                    "notes": "Person moving left-to-right = ENTRY, right-to-left = EXIT"
+                }
+            ]
+        }
+    ],
+
+    "identity_db_path": "data/identity_db.json",
+    "log_dir": "logs",
+
+    "hrms": {
+        "enabled": false,
+        "base_url": "https://your-hrms.example.com/api",
+        "api_key": "",
+        "timeout_seconds": 10
+    },
+
+    "enroll": {
+        "augment_passport_photos": true,
+        "augmentation_variants": 4
+    }
+}
