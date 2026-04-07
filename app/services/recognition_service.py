@@ -1,53 +1,32 @@
 import numpy as np
-import insightface
-from insightface.app import FaceAnalysis
-from app.services.system_logger import SystemLogger
-
+from sqlalchemy import text
+from app.db.session import SessionLocal
+from app.core.config import settings
 
 class RecognitionService:
-
-    def __init__(self):
-        self.app = FaceAnalysis(name="buffalo_l")
-        SystemLogger.log("INFO", "MODEL_INIT", f"InsightFace loaded")
-
-        # Auto GPU/CPU
+    def find_match(self, face_embedding):
+        """
+        Uses pgvector <=> operator to find the most similar face in the DB.
+        """
+        # Normalize the incoming face embedding
+        norm_emb = face_embedding / np.linalg.norm(face_embedding)
+        
+        db = SessionLocal()
         try:
-            self.app.prepare(ctx_id=0)  # GPU
-        except:
-            self.app.prepare(ctx_id=-1)  # CPU fallback
-
-        # cache embeddings (loaded later from DB)
-        self.db_embeddings = {}
-
-    def load_embeddings(self, db_embeddings):
-        """
-        db_embeddings = {user_id: np.array([...])}
-        """
-        self.db_embeddings = db_embeddings
-
-    def detect_and_encode(self, frame):
-        faces = self.app.get(frame)
-
-        results = []
-        for face in faces:
-            embedding = face.embedding
-            norm_embedding = embedding / np.linalg.norm(embedding)
-            results.append(norm_embedding)
-
-        return results
-
-    def match(self, embedding, db_embeddings=None):
-        if db_embeddings is None:
-            db_embeddings = self.db_embeddings
-
-        best_match = None
-        best_score = -1
-
-        for user_id, db_emb in db_embeddings.items():
-            score = np.dot(embedding, db_emb)  # cosine similarity
-
-            if score > best_score:
-                best_score = score
-                best_match = user_id
-
-        return best_match, float(best_score)
+            # pgvector Cosine Distance: 1 - (A · B) / (||A|| ||B||)
+            # We convert distance to confidence: 1 - distance
+            query = text("""
+                SELECT user_id, 1 - (vector <=> :val) AS confidence
+                FROM face_embeddings
+                ORDER BY vector <=> :val
+                LIMIT 1
+            """)
+            
+            result = db.execute(query, {"val": str(norm_emb.tolist())}).fetchone()
+            
+            if result and result.confidence >= settings.CONF_THRESHOLD:
+                return int(result.user_id), float(result.confidence)
+            
+            return None, (float(result.confidence) if result else 0.0)
+        finally:
+            db.close()
