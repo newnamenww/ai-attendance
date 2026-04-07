@@ -1,27 +1,29 @@
 import os
+from enum import Enum
+
+class Profile(str, Enum):
+    PERFORMANCE = "performance"
+    BALANCED = "balanced"
+    ACCURACY = "accuracy"
 
 class Settings:
-    # Mode from HRMS (HIGH, MID, LOW or AUTO)
-    MODE = os.getenv("MODE", "AUTO")
-
-    # Frame intervals (seconds)
-    INTERVALS = {
-        "HIGH": 0.5,
-        "MID": 1.0,
-        "LOW": 2.0
+    PROJECT_NAME = "Attendance AI"
+    ACTIVE_PROFILE = Profile.BALANCED 
+    
+    # Queue and Buffer Config
+    MAX_QUEUE_SIZE = 100  # <--- THIS WAS MISSING
+    
+    # Database
+    DATABASE_URL = "postgresql+psycopg2://postgres:postgress@localhost:5432/attendance_test_db"
+    
+    # Recognition Thresholds
+    CONF_THRESHOLD = 0.75
+    
+    # Profile Definitions: (Detection Size, Frame Skip)
+    PROFILES = {
+        Profile.PERFORMANCE: {"dim": (320, 240), "skip": 5},
+        Profile.BALANCED: {"dim": (640, 480), "skip": 2},
+        Profile.ACCURACY: {"dim": (1280, 720), "skip": 0}
     }
-
-    # Retry config
-    RETRY = {
-        "HIGH": 5,
-        "MID": 3,
-        "LOW": 0
-    }
-
-    # Hardware config
-    USE_GPU = os.getenv("USE_GPU", "auto")
-
-    # Queue config
-    MAX_QUEUE_SIZE = 100
 
 settings = Settings()
